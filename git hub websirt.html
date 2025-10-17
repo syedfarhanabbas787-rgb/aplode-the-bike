@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bike Forms</title>
+  <style>
+    :root{
+      --max-width: 960px;
+      --card-bg: #ffffff;
+      --muted: #666;
+      --accent: #0b76ef;
+      --radius: 12px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    body{
+      margin: 0;
+      background: linear-gradient(180deg,#f5f7fb,#eef4ff);
+      color: #111;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+    .container{
+      width: 100%;
+      max-width: var(--max-width);
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 6px 30px rgba(20,30,60,0.08);
+    }
+    header h1{
+      margin: 0 0 6px;
+      font-size: 1.8rem;
+      letter-spacing: -0.5px;
+    }
+    header p{ margin: 0 0 20px; color:var(--muted); }
+    .grid{
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+      align-items: start;
+    }
+    .card{
+      background: linear-gradient(180deg,#fff,#fbfdff);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(16,24,40,0.04);
+      border: 1px solid rgba(15,30,70,0.03);
+    }
+    label{ display:block; margin-bottom:6px; font-weight:600; font-size:0.95rem; }
+    input[type="text"], input[type="number"], input[type="url"], select, textarea, input[type="date"]{
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid #dde6f3;
+      background: #fff;
+      box-sizing: border-box;
+      font-size: 0.95rem;
+    }
+    textarea{ min-height:90px; resize:vertical; }
+    .row{ display:flex; gap:10px; }
+    .row > *{ flex:1; }
+    .btn{
+      display:inline-block;
+      border: none;
+      padding: 10px 14px;
+      border-radius:10px;
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      font-weight:700;
+    }
+    .btn.ghost{ background:transparent; color:var(--accent); border:1px solid rgba(11,118,239,0.12); }
+    .muted{ color:var(--muted); font-size:0.9rem; margin-top:8px; }
+    .success{ color: #0b8f3c; font-weight:700; margin-top:8px; }
+    .error{ color: #c33; font-weight:700; margin-top:8px; }
+    .small{ font-size:0.85rem; color:var(--muted); margin-top:6px; }
+    .bike-preview{ display:flex; gap:10px; align-items:center; margin-top:10px; }
+    .bike-preview img{ width:64px; height:48px; object-fit:cover; border-radius:8px; border:1px solid #eee; }
+    footer{ margin-top:18px; text-align:right; color:var(--muted); font-size:0.88rem; }
+    @media (max-width:600px){ header h1{ font-size:1.4rem } }
+  </style>
+</head>
+<body>
+  <main class="container" role="main">
+    <header>
+      <h1>Bike Manager — Forms</h1>
+      <p>Manage bikes, submit rentals, and send feedback. Forms validate on the client and simple data persists in your browser.</p>
+    </header>
+
+    <section class="grid" aria-label="bike forms">
+      <!-- Add Bike -->
+      <form id="addBikeForm" class="card" autocomplete="off" novalidate>
+        <h2 style="margin-top:0;">Add Bike</h2>
+
+        <label for="bikeName">Bike name</label>
+        <input id="bikeName" name="name" required type="text" placeholder="e.g., Trek FX 3">
+
+        <label for="bikeType">Type</label>
+        <select id="bikeType" name="type" required>
+          <option value="">Choose a type</option>
+          <option>Road</option>
+          <option>Mountain</option>
+          <option>Hybrid</option>
+          <option>Electric</option>
+          <option>Folding</option>
+        </select>
+
+        <div class="row" style="margin-top:8px;">
+          <div>
+            <label for="gearCount">Gear count</label>
+            <input id="gearCount" name="gears" type="number" min="1" max="30" value="1" required>
+          </div>
+          <div>
+            <label for="pricePerHour">Price / hour (USD)</label>
+            <input id="pricePerHour" name="price" type="number" min="0" step="0.5" value="5.0" required>
+          </div>
+        </div>
+
+        <label for="imageUrl">Image URL (optional)</label>
+        <input id="imageUrl" name="image" type="url" placeholder="https://example.com/bike.jpg">
+
+        <div style="display:flex; gap:8px; align-items:center; margin-top:12px;">
+          <button type="submit" class="btn">Add bike</button>
+          <button type="button" id="clearBikes" class="btn ghost">Clear stored bikes</button>
+        </div>
+
+        <div id="addBikeMsg" class="small" aria-live="polite"></div>
+      </form>
+
+      <!-- Rent Bike -->
+      <form id="rentBikeForm" class="card" novalidate>
+        <h2 style="margin-top:0;">Rent Bike</h2>
+
+        <label for="selectBike">Choose a bike</label>
+        <select id="selectBike" name="bike" required>
+          <option value="">No bikes yet — add one first</option>
+        </select>
+
+        <label for="renterName">Your name</label>
+        <input id="renterName" name="renter" required type="text" placeholder="Full name">
+
+        <div class="row" style="margin-top:8px;">
+          <div>
+            <label for="startDate">Start date</label>
+            <input id="startDate" name="start" required type="date">
+          </div>
+          <div>
+            <label for="endDate">End date</label>
+            <input id="endDate" name="end" required type="date">
+          </div>
+        </div>
+
+        <label for="renterNotes">Notes (optional)</label>
+        <textarea id="renterNotes" name="notes" placeholder="Helmet size, pickup instructions..."></textarea>
+
+        <div style="display:flex; gap:8px; align-items:center; margin-top:12px;">
+          <button type="submit" class="btn">Submit rental</button>
+          <button type="reset" class="btn ghost">Reset</button>
+        </div>
+
+        <div id="rentMsg" class="small" aria-live="polite"></div>
+      </form>
+
+      <!-- Feedback / Report -->
+      <form id="feedbackForm" class="card" novalidate>
+        <h2 style="margin-top:0;">Report / Feedback</h2>
+
+        <label for="fbName">Name (optional)</label>
+        <input id="fbName" name="name" type="text" placeholder="Your name">
+
+        <label for="fbEmail">Email (optional)</label>
+        <input id="fbEmail" name="email" type="text" placeholder="you@mail.example">
+
+        <label for="fbMessage">Message</label>
+        <textarea id="fbMessage" name="message" required placeholder="Describe the issue or suggestion"></textarea>
+
+        <div style="display:flex; gap:8px; align-items:center; margin-top:12px;">
+          <button type="submit" class="btn">Send</button>
+          <button type="reset" class="btn ghost">Reset</button>
+        </div>
+
+        <div id="fbMsg" class="small" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <footer>
+      <small>Client-only demo • Data stored locally in your browser (localStorage).</small>
+    </footer>
+  </main>
+
+  <script>
+    // -------- Utilities ----------
+    const qs = (sel, root = document) => root.querySelector(sel);
+    const qsa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+    // Keys
+    const STORAGE_KEY = 'bike_manager_bikes_v1';
+    const RENTALS_KEY = 'bike_manager_rentals_v1';
+
+    // Load saved bikes from localStorage
+    function loadBikes(){
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch(e){
+        console.error('Failed parsing bikes', e);
+        return [];
+      }
+    }
+
+    // Save bikes
+    function saveBikes(bikes){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bikes));
+      updateBikeSelect();
+    }
+
+    // Update bike <select> options
+    function updateBikeSelect(){
+      const bikes = loadBikes();
+      const select = qs('#selectBike');
+      select.innerHTML = '';
+      if (!bikes.length){
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No bikes yet — add one first';
+        select.appendChild(opt);
+        return;
+      }
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Select a bike to rent';
+      select.appendChild(placeholder);
+      bikes.forEach((b, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${b.name} — ${b.type} — $${Number(b.price).toFixed(2)}/hr`;
+        select.appendChild(opt);
+      });
+    }
+
+    // Show messages
+    function showMsg(el, text, isError = false){
+      el.textContent = text;
+      el.className = isError ? 'error' : 'success';
+      setTimeout(() => { if (el.textContent === text) el.textContent = ''; }, 4500);
+    }
+
+    // -------- Add Bike Form --------
+    const addForm = qs('#addBikeForm');
+    addForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = qs('#bikeName').value.trim();
+      const type = qs('#bikeType').value;
+      const gears = Number(qs('#gearCount').value || 0);
+      const price = Number(qs('#pricePerHour').value || 0);
+      const image = qs('#imageUrl').value.trim();
+
+      const msg = qs('#addBikeMsg');
+
+      // Basic validation
+      if (!name || !type || gears < 1 || price < 0){
+        showMsg(msg, 'Please fill all required fields correctly.', true);
+        return;
+      }
+
+      const bikes = loadBikes();
+      bikes.push({ name, type, gears, price, image });
+      saveBikes(bikes);
+
+      addForm.reset();
+      showMsg(msg, `Added bike: "${name}"`);
+    });
+
+    qs('#clearBikes').addEventListener('click', () => {
+      if (!confirm('Clear all stored bikes? This cannot be undone.')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      updateBikeSelect();
+      qs('#addBikeMsg').textContent = 'All bikes cleared.';
+      setTimeout(() => qs('#addBikeMsg').textContent = '', 3000);
+    });
+
+    // -------- Rent Bike Form --------
+    const rentForm = qs('#rentBikeForm');
+    rentForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const idx = qs('#selectBike').value;
+      const renter = qs('#renterName').value.trim();
+      const start = qs('#startDate').value;
+      const end = qs('#endDate').value;
+      const notes = qs('#renterNotes').value.trim();
+      const msg = qs('#rentMsg');
+
+      const bikes = loadBikes();
+      if (idx === '' || !bikes[idx]){
+        showMsg(msg, 'Please select a valid bike.', true);
+        return;
+      }
+      if (!renter){ showMsg(msg, 'Please enter your name.', true); return; }
+      if (!start || !end){ showMsg(msg, 'Please choose start and end dates.', true); return; }
+      if (new Date(end) < new Date(start)){ showMsg(msg, 'End date cannot be before start date.', true); return; }
+
+      // Save rental record locally (demo)
+      const rentalsRaw = localStorage.getItem(RENTALS_KEY);
+      const rentals = rentalsRaw ? JSON.parse(rentalsRaw) : [];
+      rentals.push({
+        bike: bikes[idx],
+        renter,
+        start,
+        end,
+        notes,
+        createdAt: new Date().toISOString()
+      });
+      localStorage.setItem(RENTALS_KEY, JSON.stringify(rentals));
+
+      rentForm.reset();
+      showMsg(msg, `Rental submitted for "${bikes[idx].name}".`);
+    });
+
+    // -------- Feedback Form --------
+    const fbForm = qs('#feedbackForm');
+    fbForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = qs('#fbName').value.trim();
+      const email = qs('#fbEmail').value.trim();
+      const message = qs('#fbMessage').value.trim();
+      const msg = qs('#fbMsg');
+
+      if (!message){ showMsg(msg, 'Please write a message before sending.', true); return; }
+
+      // For demo, just log to console and show a success message.
+      console.log('Feedback submitted', { name, email, message, when: new Date().toISOString() });
+
+      fbForm.reset();
+      showMsg(msg, 'Thanks — your message has been recorded (demo).');
+    });
+
+    // Initialize on page load
+    (function init(){
+      updateBikeSelect();
+
+      // Pre-populate start/end with today and tomorrow for convenience
+      const today = new Date().toISOString().slice(0,10);
+      qs('#startDate').value = today;
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0,10);
+      qs('#endDate').value = tomorrow;
+    })();
+  </script>
+</body>
+</html>
